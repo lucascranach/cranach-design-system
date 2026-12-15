@@ -24,7 +24,8 @@ SOFTWARE.
 
 Exception: The logo and favicon of the Cranach Digital Archive (brand/ in the
 repository, dist/brand/ in the package: logo.svg, favicon.svg, favicon.ico,
-apple-touch-icon.png) are marks of the Cranach Digital Archive. They are not
-covered by the MIT License above and may only be used for services of the
-Cranach Digital Archive. All rights reserved. See brand/LICENSE.md
-(dist/brand/LICENSE.md in the package).
+apple-touch-icon.png) are not covered by the MIT License above. The rights are
+held by Stiftung Museum Kunstpalast, Düsseldorf, and TH Köln - University of
+Applied Sciences. They may only be used for services of the Cranach Digital
+Archive; for any other use, please ask first at cda@kunstpalast.de. All rights
+reserved. See brand/LICENSE.md (dist/brand/LICENSE.md in the package).

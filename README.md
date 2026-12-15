@@ -116,6 +116,6 @@ Fehlt ein Wert, kommt er zuerst als Token nach `tokens/`. Die Hilfsstyles der Do
 
 [MIT](LICENSE) – Copyright (c) 2026 Cranach Digital Archive.
 
-**Ausgenommen sind Logo und Favicon** (`brand/`, im Paket `dist/brand/`): Sie sind Zeichen des Cranach Digital Archive, stehen nicht unter MIT und dürfen nur für Angebote des Cranach Digital Archive verwendet werden ([`brand/LICENSE.md`](brand/LICENSE.md)).
+**Ausgenommen sind Logo und Favicon** (`brand/`, im Paket `dist/brand/`): Die Rechte liegen bei der Stiftung Museum Kunstpalast, Düsseldorf, und der TH Köln. Sie stehen nicht unter MIT und dürfen nur für Angebote des Cranach Digital Archive verwendet werden; andere Nutzung auf Anfrage an cda@kunstpalast.de ([`brand/LICENSE.md`](brand/LICENSE.md)).
 
 Drittanbieter-Ressourcen behalten ihre eigenen Lizenzen: IBM Plex (SIL Open Font License 1.1, Lizenztexte in `dist/fonts/`, bezogen über die Fontsource-Pakete), Material Symbols (Apache License 2.0, Lizenztext in `icons/` und `dist/fonts/`).
