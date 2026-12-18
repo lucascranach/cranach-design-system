@@ -15,6 +15,7 @@
 2. Claude Code bitten: „Figma-Sync ausführen“. Claude übergibt den Inhalt von `dist/figma/figma-sync.js` unverändert an `use_figma` und meldet die Zusammenfassung, beim ersten Lauf in eine leere Datei `152 angelegt` (3 Sammlungen, 138 Variablen, 8 Textstile, 3 Effektstile), sonst etwa `0 angelegt, 3 geändert, 146 unverändert, 0 nicht mehr in den Tokens, 0 Fehler`.
 3. Claude prüft eine Stichprobe mit einem reinen Lese-Aufruf von `use_figma` (Modi, Verweise, Werte, Scopes, CSS-Namen; bei Stilen Schrift, Größe, Zeilenhöhe, Bindungen, Schatten). `get_variable_defs` eignet sich dafür nicht: Es zeigt nur Variablen, die an eine ausgewählte Ebene gebunden sind.
 4. In Figma ansehen, am einfachsten auf der Seite „Übersicht“ (siehe unten); die Library erst nach gemeinsamer Prüfung veröffentlichen (ADR 0014).
+5. Volker veröffentlicht in Figma: Design-Modus → Assets → Buch-Symbol (Libraries) → „Cranach Design System“ → Publish. Ins Feld „Description of changes“ die Paketversion und was sich für Gestalter:innen ändert. Das Fenster hat einen zweiten Publish-Knopf zur Bestätigung. Danach prüft Claude den Status (`getPublishStatusAsync` für Komponenten und Variablen, `search_design_system` für Stile).
 
 Der Sync darf beliebig oft laufen. Ein zweiter Lauf ohne Token-Änderungen meldet `0 angelegt, 0 geändert`.
 
@@ -81,7 +82,7 @@ Erste Seite der Library-Datei, angelegt am 23.11.2026, zum Ansehen und Prüfen d
 - **An Variablen und Stile gebunden:** Flächen, Konturen, Schriftgrößen, -familien und -stärken, Balkenbreiten, Radien und Rahmenstärken; die Beispiele der Textstile und Schatten nutzen die Stile selbst. Ändert der Sync einen Wert, zeigt die Seite ihn ohne weiteres Zutun. Geprüft am 23.11.2026: 705 Bindungen, keine feste Farbe.
 - **Nicht im Sync:** Die Seite wurde einmalig über `use_figma` gebaut. Neue oder umbenannte Variablen und Stile erscheinen dort nicht von selbst; nach einem Sync, der Variablen anlegt, die Seite ergänzen (Claude bitten: „Übersicht in Figma ergänzen“).
 - **Ohne Darstellung:** z-Ebenen, Breakpoints, Dauern, Deckkraft, Zeilenhöhen, `size/measure` und `size/page` – sie stehen nur zur Information in den Variablen.
-- Stand und Version im Titel sind Text und werden bei einem Release von Hand angepasst.
+- Stand und Version im Titel sind Text und werden bei einem Release von Hand angepasst, vor dem Veröffentlichen der Library.
 - **Zeilenlänge:** Fließtexte laufen höchstens 65 Zeichen breit, wie `size.measure` (65ch: 65 × Breite der „0“, bei 16 px also 624 px, bei 14 px 546 px). In Auto-Layout über die größte Breite (max width) begrenzt, damit sie bei schmaleren Rahmen weiter umbrechen.
 
 ## Komponenten (ADR 0014)
@@ -193,3 +194,7 @@ Abgleich nur lesend mit dem Build von 0.2.0: alle 138 Variablen (Werte, Verweise
 Danach geändert: Titel der Übersicht auf 0.2.0 und 18.12.2026, `Header link` und `Footer link` mit Unterstrich ausgeblendet.
 
 Die Plugin-Schnittstelle gibt `<` und Anführungszeichen in Komponentenbeschreibungen als `&lt;` und `&quot;` zurück. Figma zeigt sie richtig an (am Button in der App geprüft: Dev Mode, „Component information“) – nichts korrigieren.
+
+## Erste Veröffentlichung am 18.12.2026
+
+Von Volker in Figma veröffentlicht, Stand Paket 0.2.0. Geprüft über die Schnittstelle: 24 Komponenten, 59 Icon-Sets und alle 138 Variablen in 3 Sammlungen aktuell veröffentlicht, Text- und Effektstile in der Library-Suche gefunden; `_Header link` und `_Footer link` wie beabsichtigt nicht enthalten.
