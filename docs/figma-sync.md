@@ -15,6 +15,7 @@
 2. Claude Code bitten: „Figma-Sync ausführen“. Claude übergibt den Inhalt von `dist/figma/figma-sync.js` unverändert an `use_figma` und meldet die Zusammenfassung, beim ersten Lauf in eine leere Datei `152 angelegt` (3 Sammlungen, 138 Variablen, 8 Textstile, 3 Effektstile), sonst etwa `0 angelegt, 3 geändert, 146 unverändert, 0 nicht mehr in den Tokens, 0 Fehler`.
 3. Claude prüft eine Stichprobe mit einem reinen Lese-Aufruf von `use_figma` (Modi, Verweise, Werte, Scopes, CSS-Namen; bei Stilen Schrift, Größe, Zeilenhöhe, Bindungen, Schatten). `get_variable_defs` eignet sich dafür nicht: Es zeigt nur Variablen, die an eine ausgewählte Ebene gebunden sind.
 4. In Figma ansehen, am einfachsten auf der Seite „Übersicht“ (siehe unten); die Library erst nach gemeinsamer Prüfung veröffentlichen (ADR 0014).
+5. Volker veröffentlicht in Figma: Design-Modus → Assets → Buch-Symbol (Libraries) → „Cranach Design System“ → Publish. Ins Feld „Description of changes“ die Paketversion und was sich für Gestalter:innen ändert. Das Fenster hat einen zweiten Publish-Knopf zur Bestätigung. Danach prüft Claude den Status (`getPublishStatusAsync` für Komponenten und Variablen, `search_design_system` für Stile).
 
 Der Sync darf beliebig oft laufen. Ein zweiter Lauf ohne Token-Änderungen meldet `0 angelegt, 0 geändert`.
 
@@ -81,7 +82,7 @@ Erste Seite der Library-Datei, angelegt am 23.11.2026, zum Ansehen und Prüfen d
 - **An Variablen und Stile gebunden:** Flächen, Konturen, Schriftgrößen, -familien und -stärken, Balkenbreiten, Radien und Rahmenstärken; die Beispiele der Textstile und Schatten nutzen die Stile selbst. Ändert der Sync einen Wert, zeigt die Seite ihn ohne weiteres Zutun. Geprüft am 23.11.2026: 705 Bindungen, keine feste Farbe.
 - **Nicht im Sync:** Die Seite wurde einmalig über `use_figma` gebaut. Neue oder umbenannte Variablen und Stile erscheinen dort nicht von selbst; nach einem Sync, der Variablen anlegt, die Seite ergänzen (Claude bitten: „Übersicht in Figma ergänzen“).
 - **Ohne Darstellung:** z-Ebenen, Breakpoints, Dauern, Deckkraft, Zeilenhöhen, `size/measure` und `size/page` – sie stehen nur zur Information in den Variablen.
-- Stand und Version im Titel sind Text und werden bei einem Release von Hand angepasst.
+- Stand und Version im Titel sind Text und werden bei einem Release von Hand angepasst, vor dem Veröffentlichen der Library.
 - **Zeilenlänge:** Fließtexte laufen höchstens 65 Zeichen breit, wie `size.measure` (65ch: 65 × Breite der „0“, bei 16 px also 624 px, bei 14 px 546 px). In Auto-Layout über die größte Breite (max width) begrenzt, damit sie bei schmaleren Rahmen weiter umbrechen.
 
 ## Komponenten (ADR 0014)
@@ -98,6 +99,7 @@ Die Komponenten baut Claude über `use_figma` nach Vorlage aus `src/components/`
 - **Steuerelement neben einer Beschriftung** (Box der Checkbox, Schiene des Toggles) liegt in einer Ebene „Control“ von einer Textzeile Höhe (22 px), die Zeile ist oben ausgerichtet und mindestens `font/size/xl` hoch – wie im CSS bleibt es bei mehrzeiliger Beschriftung an der ersten Zeile. Die Beschriftung der Checkbox füllt die Breite (Höhe automatisch), damit die Trefferzahl in einer breiten Instanz rechts steht.
 - **Texte** binden Familie, Stärke und Größe an `font/*`.
 - **Asset-Vorschau:** Figma richtet die Vorschau unter Assets am sichtbaren Rand aus. Ragt der Fokusring nur auf einer Seite über (z. B. Input im Suchfeld), springt der Inhalt dort beim Wechsel auf Focus um 4 px; auf der Arbeitsfläche und in Instanzen nicht. Bleibt so (Entscheidung Volker, 26.11.2026) – ein Fix ginge nur mit einem knapp sichtbaren Ring in allen Zuständen.
+- **Nicht in der Library:** Komponenten, die nur innerhalb einer anderen gebraucht werden, beginnen mit einem Unterstrich (`_Header link`, `_Footer link`); Figma veröffentlicht sie dann nicht einzeln, in Header und Footer funktionieren sie weiter. `Switcher item`, `Accordion item` und `Table cell` bleiben sichtbar, weil man damit Umschalter, Accordions und Tabellen mit mehr Einträgen baut (Entscheidung Volker, 18.12.2026).
 - **Fest statt gebunden:** das Strichmuster bei Read-only (3 px Strich, 2 px Lücke, ungefähr wie Chrome), Mindestmaße (42 px Höhe bei Button, Feld und Switcher), die Höhe der Ebene „Control“ (22 px), Summen ohne eigenes Token (Karte als Zeile rechts 44 px = `space/xl` + `space/s`) und die Form von Häkchen, Strich und Knopf.
 
 ## Dateien
@@ -184,3 +186,15 @@ Neue Seite `↳ 🪟 Overlay`:
 - Je ein Beispiel auf der Abdunkelung `background/overlay`.
 
 Abgleich mit Storybook im Browser (Dialog und Seitenleiste per Klick geöffnet): Header 58 px hoch, Logo 70 × 24, Abstände 24 px, Menü-Einträge 48 px, Menü 265 px; Footer 78,6 px (Figma 79), Links 29,6 px; Dialog 624 × 267,2 px (Figma 266, Zeilenhöhe 22 statt 22,4), Kopf und Fußzeile 67 px; Seitenleiste 384 px, Kopf 67, Checkboxen 335 px breit mit 8 px Abstand – gleich. Dabei aufgefallen: Die Trefferzahl der Checkbox stand in Figma direkt hinter der Beschriftung, im Browser rechts; die Beschriftung füllt jetzt die Breite. Kontrolle: 474 Farben, keine ohne Variable; alle Texte mit gebundener Familie, Stärke und Größe. Übersicht um Dialog, Footer, Header und Seitenleiste ergänzt (hell und dunkel; Header ohne vierten und fünften Eintrag und Seitenleiste niedriger, damit sie in die Felder passen). Der Hinweis „Noch nicht in Figma“ auf der Übersicht ist entfernt: alle 17 Komponenten aus dem Code sind in Figma. Library weiterhin nicht veröffentlicht.
+
+## Prüfung vor der Veröffentlichung am 18.12.2026
+
+Abgleich nur lesend mit dem Build von 0.2.0: alle 138 Variablen (Werte, Verweise, Beschreibungen, Scopes, CSS-Namen), 8 Textstile und 3 Effektstile gleich. 26 Komponenten und 59 Icon-Sets, alle mit Beschreibung, keine fehlende Schrift; alle Farben gebunden bis auf das Platzhalterbild der Werk-Karte (Beispielbild wie in der Story). Die CSS-Änderungen aus 0.2.0 (Header-Abstand, Tabellenkopf) sind in Figma schon enthalten.
+
+Danach geändert: Titel der Übersicht auf 0.2.0 und 18.12.2026, `Header link` und `Footer link` mit Unterstrich ausgeblendet.
+
+Die Plugin-Schnittstelle gibt `<` und Anführungszeichen in Komponentenbeschreibungen als `&lt;` und `&quot;` zurück. Figma zeigt sie richtig an (am Button in der App geprüft: Dev Mode, „Component information“) – nichts korrigieren.
+
+## Erste Veröffentlichung am 18.12.2026
+
+Von Volker in Figma veröffentlicht, Stand Paket 0.2.0. Geprüft über die Schnittstelle: 24 Komponenten, 59 Icon-Sets und alle 138 Variablen in 3 Sammlungen aktuell veröffentlicht, Text- und Effektstile in der Library-Suche gefunden; `_Header link` und `_Footer link` wie beabsichtigt nicht enthalten.
